@@ -1,4 +1,5 @@
 'use client'
+import { SwiftDULogo } from "@/components/swiftdu-logo";
 import { DECLINED_TRANSFER_MESSAGE } from '@/lib/tasker-access'
 import { getRoomDestination, validateDeliveryRoom } from '@/lib/delivery-policy'
 import { FirstOrderPriceBreakdown } from '@/components/first-order-bonus'
@@ -2309,7 +2310,7 @@ if (stepNumber === detailsStep) {
       <div className="mx-auto max-w-4xl overflow-hidden rounded-[2rem] border border-indigo-100 bg-white shadow-[0_28px_80px_-36px_rgba(79,70,229,0.3)] dark:border-slate-800 dark:bg-slate-950">
         <header className="flex items-center justify-between border-b border-slate-100 px-8 py-5 dark:border-slate-800">
           <div className="flex items-center">
-            <Image src="/logo.png?v=swiftdu-symbol-v1" alt="SwiftDU" width={512} height={512} className="h-16 w-16 rounded-xl object-contain xl:h-19 xl:w-19" />
+            <SwiftDULogo className="h-16 w-auto max-w-40 rounded-xl object-contain xl:h-19" />
           </div>
           <div className="text-center">
             <p className="text-sm font-black text-slate-900 dark:text-white">{stepTitles[step - 1]}</p>

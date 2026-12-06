@@ -1,6 +1,6 @@
 'use client'
 
-import Image from 'next/image'
+import { SwiftDULogo } from "@/components/swiftdu-logo";
 import Link from 'next/link'
 import { CheckCircle2, Loader2, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { useSearchParams } from 'next/navigation'
@@ -24,7 +24,7 @@ type ViewState =
 function Card({ children }: { children: React.ReactNode }) {
   return <main className='flex min-h-screen items-center justify-center bg-slate-50 px-4 py-8'>
     <section className='w-full max-w-md rounded-3xl border bg-white p-6 shadow-xl'>
-      <Image src='/logo.png' alt='SwiftDU' width={48} height={48} className='mb-8 h-11 w-auto' />
+      <SwiftDULogo className='mb-8 h-11 w-auto' />
       {children}
     </section>
   </main>

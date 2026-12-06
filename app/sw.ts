@@ -18,6 +18,7 @@ const networkOnly = () => new NetworkOnly({
 const isSocket = (url: URL) => url.pathname === '/socket.io' || url.pathname.startsWith('/socket.io/')
 const isStaticImage = (url: URL) =>
   /^\/(?:logo(?:-white)?|pwa-192x192|pwa-512x512|apple-icon)\.png$/.test(url.pathname) ||
+  /^\/logo-christmas\.(?:gif|png)$/.test(url.pathname) ||
   /^\/mascot\/[^/]+\.(?:png|webp|svg|jpg)$/.test(url.pathname) ||
   /^\/dashboard\/tasks\/[^/]+\.webp$/.test(url.pathname) ||
   /^\/(?:sign-up|support|earn|learn|tasker-signup|Western_Delta_University)\.(?:png|jpe?g|webp)$/.test(url.pathname)
