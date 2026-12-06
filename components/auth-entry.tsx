@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { SwiftDULogo } from "@/components/swiftdu-logo";
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -259,13 +259,7 @@ async function resetSwiftDULogin() {
 
             <div className="relative z-10 flex h-full flex-col justify-between p-10 xl:p-12">
               <Link href="/" className="inline-flex w-fit">
-                <Image
-                  src="/logo.png?v=swiftdu-symbol-v1"
-                  alt="SwiftDU"
-                  width={512}
-                  height={512}
-                  className="h-11 w-auto object-contain"
-                />
+                <SwiftDULogo className="h-11 w-auto object-contain" priority />
               </Link>
 
               <div className="max-w-md mb-16">
@@ -289,13 +283,7 @@ async function resetSwiftDULogin() {
                 <>
                   <div>
                     <Link href="/" className="inline-flex lg:hidden">
-                      <Image
-                        src="/logo.png?v=swiftdu-symbol-v1"
-                        alt="SwiftDU"
-                        width={512}
-                        height={512}
-                        className="h-11 w-auto object-contain"
-                      />
+                      <SwiftDULogo className="h-11 w-auto object-contain" priority />
                     </Link>
 
                     <h1 className="sr-only lg:not-sr-only lg:mt-4 lg:text-3xl lg:font-bold lg:tracking-tight lg:text-slate-950 xl:text-4xl">
@@ -416,6 +404,9 @@ async function resetSwiftDULogin() {
                 </>
               ) : (
                 <div>
+                  <Link href="/" className="mb-6 inline-flex lg:hidden">
+                    <SwiftDULogo className="h-11 w-auto object-contain" priority />
+                  </Link>
                   <div className="flex h-14 w-14 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
                     <Mail className="h-6 w-6" />
                   </div>
@@ -436,6 +427,10 @@ async function resetSwiftDULogin() {
                     {emailMethod === "otp"
                       ? "Return here and enter the code below. It expires in 5 minutes."
                       : "Open the link to continue. If your email app opens another browser, use a one-time code here instead."}
+                  </p>
+
+                  <p className="mt-4 text-sm leading-6 text-slate-600">
+                    Didn&apos;t receive your email? Check your spam or junk folder for a message from SwiftDU.
                   </p>
 
                   {emailMethod === "otp" && (

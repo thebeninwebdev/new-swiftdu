@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { resolveSammyRoute } from './sammy-routes.mts'
-import { isSammyPortalRoute, issuePortalFormProof, assertPortalFormAllowed } from './sammy-portal.mts'
+import { isSammyPortalRoute, issuePortalFormProof, assertPortalFormAllowed, renderSammyPortalPage } from './sammy-portal.mts'
 const { validatePortalToken } = await import('@/lib/sammy/portal-linking')
 
 const cases = [
@@ -105,4 +105,55 @@ test('signed portal forms accept legitimate Telegram webviews without Origin, bu
     if (originalPortal === undefined) delete process.env.SAMMY_PORTAL_ORIGIN
     else process.env.SAMMY_PORTAL_ORIGIN = originalPortal
   }
+})
+
+test('branded portal shows a single verification step and a spam-folder reminder', () => {
+  const original = process.env.SAMMY_LINK_OTP_SECRET
+  process.env.SAMMY_LINK_OTP_SECRET = 'test-only-portal-rendering-key-longer-than-32-characters'
+  try {
+    const token = 'b'.repeat(32)
+    const now = Date.parse('2026-12-15T12:00:00+01:00')
+    const first = renderSammyPortalPage('whatsapp', token, { now })
+    assert.match(first, /STEP 1 OF 2/)
+    assert.match(first, /id="email"/)
+    assert.doesNotMatch(first, /id="code"/)
+    assert.match(first, /src="\/logo-christmas.gif"/)
+    assert.match(first, /prefers-reduced-motion/)
+    assert.match(first, /name="csrf" value="[^"]+"/)
+    assert.doesNotMatch(first, /Vercel|href="[^"]*\/auth|action="[^"]*\/auth/)
+    const second = renderSammyPortalPage('whatsapp', token, {
+      view: 'code', email: 'customer@example.test', now,
+    })
+    assert.match(second, /STEP 2 OF 2/)
+    assert.match(second, /id="code"/)
+    assert.doesNotMatch(second, /id="email"/)
+    assert.match(second, /Check your spam or junk folder/)
+    assert.match(second, /autocomplete="one-time-code"/)
+    assert.match(second, /Resend code/)
+    assert.match(second, /Change email/)
+    const success = renderSammyPortalPage('whatsapp', token, {
+      view: 'success', now: Date.parse('2027-01-02T00:00:00+01:00'),
+    })
+    assert.match(success, /You're connected!/)
+    assert.doesNotMatch(success, /<form/)
+    assert.match(success, /src="\/logo.png\?v=swiftdu-symbol-v1"/)
+    assert.doesNotMatch(success, /logo-christmas/)
+    const error = renderSammyPortalPage('whatsapp', token, {
+      view: 'code', error: true, message: '<script>alert(1)</script>', email: '"><img src=x>',
+    })
+    assert.match(error, /role="alert"/)
+    assert.doesNotMatch(error, /<script>|<img src=x>/)
+  } finally {
+    if (original === undefined) delete process.env.SAMMY_LINK_OTP_SECRET
+    else process.env.SAMMY_LINK_OTP_SECRET = original
+  }
+})
+
+test('portal only serves the three allowlisted SwiftDU branding assets', () => {
+  for (const path of ['/logo.png', '/logo-christmas.gif', '/logo-christmas.png']) {
+    assert.equal(isSammyPortalRoute('GET', path), true)
+    assert.equal(isSammyPortalRoute('POST', path), false)
+  }
+  assert.equal(isSammyPortalRoute('GET', '/.env'), false)
+  assert.equal(isSammyPortalRoute('GET', '/public/logo.png'), false)
 })

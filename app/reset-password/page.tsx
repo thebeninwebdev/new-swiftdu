@@ -1,10 +1,10 @@
 "use client";
 
+import { SwiftDULogo } from "@/components/swiftdu-logo";
 import { Suspense, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import { toast } from "sonner";
 
  function ResetPasswordClient() {
@@ -90,12 +90,8 @@ import { toast } from "sonner";
           <div className="mb-8 text-center">
             <div className="relative flex items-center justify-center gap-x-3">
               <Link href="/">
-                <Image
-                  src="/logo.png?v=swiftdu-symbol-v1"
-                  alt="SwiftDU"
-                  width={512}
-                  height={512}
-                  className="h-11 w-11 object-contain"
+                <SwiftDULogo
+                  className="h-11 w-auto object-contain"
                 />
               </Link>
             </div>

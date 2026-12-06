@@ -1,9 +1,9 @@
 "use client";
 
+import { SwiftDULogo } from "@/components/swiftdu-logo";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import Link from "next/link";
-import Image from "next/image";
 import { toast } from "sonner";
 
 export default function ForgotPasswordPage() {
@@ -66,12 +66,8 @@ export default function ForgotPasswordPage() {
           <div className="mb-8 text-center">
             <div className="relative flex items-center justify-center gap-x-3">
               <Link href="/">
-                <Image
-                  src="/logo.png?v=swiftdu-symbol-v1"
-                  alt="SwiftDU"
-                  width={512}
-                  height={512}
-                  className="h-11 w-11 object-contain"
+                <SwiftDULogo
+                  className="h-11 w-auto object-contain"
                 />
               </Link>
             </div>

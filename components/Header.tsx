@@ -1,11 +1,11 @@
 'use client'
 
+import { SwiftDULogo } from "@/components/swiftdu-logo";
 import { useEffect, useState } from "react";
 import { Menus } from "@/lib/utils";
 import { DesktopMenu } from "./DesktopMenu";
 import { authClient } from "@/lib/auth-client";
 import { MobMenu } from "./MobileMenu";
-import Image from "next/image";
 import Link from "next/link";
 import { LogOut, LogIn, Search, Clock, Mail, Phone } from "lucide-react";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -67,7 +67,7 @@ export default function Header() {
         <nav className="h-16 px-3.5 flex-center items-center justify-between w-full max-w-7xl mx-auto">
           <div className="flex-center gap-x-3 z-999 relative">
             <Link href="/">
-            <Image src={"/logo.png?v=swiftdu-symbol-v1"} alt="SwiftDU" width={512} height={512} className="object-contain h-11 w-11"/>
+            <SwiftDULogo className="object-contain h-11 w-auto"/>
             </Link>
           </div>
 

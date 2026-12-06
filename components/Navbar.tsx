@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { SwiftDULogo } from "@/components/swiftdu-logo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -92,11 +92,7 @@ export const Navbar = ({ isOpen, onToggle, onClose }: { isOpen: boolean; onToggl
             hover:-translate-y-[1px]
           "
         >
-          <Image
-            src="/logo.png?v=swiftdu-symbol-v1"
-            alt="SwiftDU"
-            width={512}
-            height={512}
+          <SwiftDULogo
             priority
             className="
               h-9 w-auto object-contain

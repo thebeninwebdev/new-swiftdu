@@ -1,5 +1,5 @@
+import { SwiftDULogo } from "@/components/swiftdu-logo";
 import type { Metadata } from 'next'
-import Image from 'next/image'
 
 export const metadata: Metadata = {
   title: 'Operations suspended',
@@ -10,13 +10,9 @@ export default function SuspendedPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-16">
       <section className="w-full max-w-lg text-center">
-        <Image
-          src="/logo.png?v=swiftdu-symbol-v1"
-          alt="SwiftDU"
-          width={512}
-          height={512}
+        <SwiftDULogo
           priority
-          className="mx-auto mb-8 h-24 w-24 object-contain"
+          className="mx-auto mb-8 h-24 w-auto max-w-52 object-contain"
         />
         <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
           Operations are currently suspended
