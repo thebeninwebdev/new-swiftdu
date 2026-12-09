@@ -46,6 +46,8 @@ export type OrderSocketPayload = CafeInquiryFields & {
   scheduledFor?: Date | string
   acceptedAt?: string
   createdAt?: string
+  source?: 'website' | 'whatsapp' | 'telegram_staff'
+  taskerSearchStartedAt?: string
   updatedAt?: string
   paymentStatus?: string
   completionTimerStartedAt?: string
@@ -107,6 +109,8 @@ type SocketOrderLike = CafeInquiryFields & {
   scheduledFor?: Date | string
   acceptedAt?: Date | string
   createdAt?: Date | string
+  source?: 'website' | 'whatsapp' | 'telegram_staff'
+  taskerSearchStartedAt?: Date | string
   updatedAt?: Date | string
   paymentStatus?: string
   completionTimerStartedAt?: Date | string
@@ -189,6 +193,8 @@ export function toOrderSocketPayload(order: SocketOrderLike): OrderSocketPayload
     scheduledFor: serializeDate(order.scheduledFor),
     acceptedAt: serializeDate(order.acceptedAt),
     createdAt: serializeDate(order.createdAt),
+    source: order.source,
+    taskerSearchStartedAt: serializeDate(order.taskerSearchStartedAt),
     updatedAt: serializeDate(order.updatedAt),
     paymentStatus: order.paymentStatus,
     completionTimerStartedAt: serializeDate(order.completionTimerStartedAt),

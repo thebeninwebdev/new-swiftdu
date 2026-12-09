@@ -25,7 +25,7 @@ export async function POST(
     if (current.userId !== session.user.id) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
-    // Assignment, manual cancellation, and requests younger than seven minutes
+    // Assignment, manual cancellation, staff-created orders, and requests younger than 15 minutes
     // all leave the order untouched. The current record tells the client what won.
     return NextResponse.json(current, { status: 409 })
   } catch (error) {

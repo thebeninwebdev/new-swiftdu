@@ -2,10 +2,11 @@ import { DECLINED_TRANSFER_MESSAGE } from '@/lib/tasker-access'
 import { canPayCafeInquiry, cafeStatusLabels, getCafeLabel, type CafeInquiryFields } from './cafe-inquiry'
 import { isActiveOrderStatus, isCustomerPaymentConfirmed } from './order-status'
 
-export const TASKER_SEARCH_TIMEOUT_MS = 7 * 60 * 1000
+export const TASKER_SEARCH_TIMEOUT_MS = 15 * 60 * 1000
 
 export type TrackingOrder = CafeInquiryFields & {
   status: string
+  source?: 'website' | 'whatsapp' | 'telegram_staff'
   cancellationReason?: string
   taskerId?: string
   hasPaid?: boolean
@@ -52,7 +53,7 @@ export function isTaskerSearchExpired(
   order: (TrackingOrder & { createdAt: string | Date }) | null,
   nowMs: number,
 ) {
-  if (!order || !isWaitingForTasker(order)) return false
+  if (!order || order.source === 'telegram_staff' || !isWaitingForTasker(order)) return false
   if (order.hasPaid || order.paymentStatus === 'paid' || order.cafeInquiryFeePaid) return false
   if (order.batchingStatus === 'waiting') return false
   // A scheduled order has no active search until the server records one. Do not
@@ -72,7 +73,7 @@ export function getTrackingStage(order: TrackingOrder): TrackingStage {
     return { key: 'searching', title: 'Preparing your Indomie batch', label: 'Collecting nearby orders', detail: `We’re grouping nearby Indomie orders for an efficient trip. Your batch closes at ${closes}.`, activeIndex: 0, steps, mood: 'searching' }
   }
   // Terminal status takes precedence over retained assignment/payment/cafe history.
-  if (order.status === 'cancelled') return { key: 'cancelled', title: 'Order cancelled', label: 'Cancelled', detail: order.cancellationReason === 'tasker_search_timeout' ? 'No tasker accepted within 7 minutes, so your request was automatically cancelled. Please retry to find a tasker.' : 'This order was cancelled.', activeIndex: 0, steps: ['Order cancelled'], mood: 'warning' }
+  if (order.status === 'cancelled') return { key: 'cancelled', title: 'Order cancelled', label: 'Cancelled', detail: order.cancellationReason === 'tasker_search_timeout' ? 'No tasker accepted before the search timed out, so your request was automatically cancelled. Please retry to find a tasker.' : 'This order was cancelled.', activeIndex: 0, steps: ['Order cancelled'], mood: 'warning' }
   if (order.status === 'completed') return { key: 'completed', title: inquiry ? 'Your cafe check is complete!' : 'Your order has arrived!', label: inquiry ? 'Completed' : 'Delivered', detail: inquiry ? 'Your tasker has finished checking the cafe.' : 'Your tasker marked your order as delivered. Thank you for using SwiftDU.', activeIndex: 3, steps, mood: 'success' }
   if (order.isDeclinedTask) return { key: 'review', title: 'We’re checking your payment', label: 'Payment under review', detail: DECLINED_TRANSFER_MESSAGE, activeIndex: 2, steps: [...steps.slice(0, 2), 'Checking payment', steps[3]], mood: 'warning' }
   if (order.paymentDisputeResolution === 'tasker_confirmed_received' && isCustomerPaymentConfirmed(order)) return { key: 'working', title: 'Payment confirmed \u2713', label: 'Payment confirmed', detail: 'Your Tasker has confirmed receiving your payment. Your order is continuing.', activeIndex: 2, steps, mood: 'matched' }

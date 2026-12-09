@@ -146,6 +146,7 @@ export async function GET(request: NextRequest) {
         {
           status: 'pending',
           $and: [{ $or: [
+            { source: 'telegram_staff' },
             { taskerSearchStartedAt: { $gt: new Date(Date.now() - TASKER_SEARCH_TIMEOUT_MS) } },
             { taskerSearchStartedAt: { $exists: false }, createdAt: { $gt: new Date(Date.now() - TASKER_SEARCH_TIMEOUT_MS) } },
           ] }, { $or: [
@@ -349,12 +350,12 @@ export async function POST(request: NextRequest) {
         location: order.location,
         updatedAt: order.updatedAt,
         status: 'pending',
-        $or: [
+        $and: [{ $or: [
+          { source: 'telegram_staff' },
           { taskerSearchStartedAt: { $gt: new Date(acceptedAt.getTime() - TASKER_SEARCH_TIMEOUT_MS) } },
           { taskerSearchStartedAt: { $exists: false }, createdAt: { $gt: new Date(acceptedAt.getTime() - TASKER_SEARCH_TIMEOUT_MS) } },
-        ],
+        ] }, getTaskerOrderModeFilter(tasker)],
         batchingStatus: { $ne: 'waiting' },
-        ...getTaskerOrderModeFilter(tasker),
       },
       {
         $set: {
