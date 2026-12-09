@@ -31,8 +31,11 @@ export async function GET(request: NextRequest) {
     const currentSession = await getActiveAcademicSession();
     const availableTasks = await Order.find(applyCurrentSessionOrderScope({
       status: 'pending',
-      createdAt: { $gt: new Date(Date.now() - TASKER_SEARCH_TIMEOUT_MS) },
-      ...getTaskerOrderModeFilter(tasker || undefined),
+      $and: [{ $or: [
+        { source: 'telegram_staff' },
+        { taskerSearchStartedAt: { $gt: new Date(Date.now() - TASKER_SEARCH_TIMEOUT_MS) } },
+        { taskerSearchStartedAt: { $exists: false }, createdAt: { $gt: new Date(Date.now() - TASKER_SEARCH_TIMEOUT_MS) } },
+      ] }, getTaskerOrderModeFilter(tasker || undefined)],
       // userId: { $ne: session.user.id }, // Exclude user's own tasks
     }, currentSession))
       .select(TASKER_AVAILABLE_ORDER_FIELDS)

@@ -7,6 +7,7 @@ export const CUSTOMER_ORDER_CARD_FIELDS = [
 export const CUSTOMER_ACTIVE_ORDER_FIELDS = [
   '_id', 'taskType', 'description', 'status', 'location', 'roomNumber', 'store',
   'totalAmount', 'createdAt', 'updatedAt', 'hasPaid', 'isDeclinedTask',
+  'source', 'taskerSearchStartedAt',
   'declinedMessage', 'taskerId', 'taskerName', 'batchingStatus', 'scheduledFor',
   'cafeInquiry', 'isTestOrder', 'completionTimerStartedAt', 'completionDueAt',
   'completionWindowMinutes', 'completionExtensionMinutes', 'paidAt',

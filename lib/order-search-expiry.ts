@@ -16,6 +16,8 @@ export function unmatchedOrderExpiryFilter({ orderId, userId, now = new Date() }
     ...(orderId ? { _id: orderId } : {}),
     ...(userId ? { userId } : {}),
     status: 'pending',
+    // Staff-created orders remain open until accepted or explicitly cancelled.
+    source: { $ne: 'telegram_staff' },
     hasPaid: { $ne: true },
     paymentStatus: { $ne: 'paid' },
     cafeInquiryFeePaid: { $ne: true },

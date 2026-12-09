@@ -47,6 +47,7 @@ interface Order extends CafeInquiryFields {
   cafeInquiry?: boolean
   cafeInquiryFeePaid?: boolean
   cafeInquiryDetailsSubmitted?: boolean
+  source?: 'website' | 'whatsapp' | 'telegram_staff'
   cancellationReason?: string
   status: 'pending' | 'in_progress' | 'paid' | 'completed' | 'cancelled'
   taskerName?: string
@@ -190,7 +191,7 @@ const getWhatsAppHref = (phone: string) => {
 const canRetryOrder = (order: Order) => order.taskType !== 'copy_notes' && (order.status === 'completed' || order.status === 'cancelled')
 const getMostRecentOrder = (orders: Order[]) => [...orders].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0]
 const shouldRedirectToReview = (order: Order) => order.status === 'completed' && Boolean(order.taskerId)
-export function getTaskerSearchMessage(elapsedMs: number): {
+export function getTaskerSearchMessage(elapsedMs: number, exemptFromExpiry = false): {
   phase: SwiftySearchPhase
   heading: string
   detail: string
@@ -217,7 +218,7 @@ export function getTaskerSearchMessage(elapsedMs: number): {
       detail: 'Finding an available tasker can take a little time.',
       speech: 'Still checking for an available tasker.',
     }
-  if (minutes < 7)
+  if (exemptFromExpiry || elapsedMs < TASKER_SEARCH_TIMEOUT_MS)
     return {
       phase: 3,
       heading: 'Still with you...',
@@ -227,7 +228,7 @@ export function getTaskerSearchMessage(elapsedMs: number): {
   return {
     phase: 3,
     heading: 'Closing your request...',
-    detail: 'No tasker accepted within seven minutes.',
+    detail: 'No tasker accepted within 15 minutes.',
     speech: 'This request is being closed.',
   }
 }
@@ -690,7 +691,7 @@ export default function OrdersPage({ trackingOrderId }: OrdersPageProps = {}) {
     void handleCancelOrder()
   }, [handleCancelOrder])
 
-  const waitingOrderId = isTrackingPage && isWaitingForTasker(currentOrder) ? currentOrder?._id : null
+  const waitingOrderId = isTrackingPage && currentOrder?.source !== 'telegram_staff' && isWaitingForTasker(currentOrder) ? currentOrder?._id : null
   // This only improves the customer-facing countdown. The server cron is the
   // lifecycle authority and uses the same tasker-search start timestamp.
   const waitingStartedAt = waitingOrderId ? currentOrder?.taskerSearchStartedAt || currentOrder?.createdAt : null
@@ -720,14 +721,14 @@ export default function OrdersPage({ trackingOrderId }: OrdersPageProps = {}) {
           currentOrderRef.current = order
           setCurrentOrderState(order)
           setRecentOrders((previous) => [order, ...previous.filter((item) => item._id !== orderId)])
-          toast.info('No tasker accepted within 7 minutes. Your request was cancelled. Please retry.')
+          toast.info('No tasker accepted within 15 minutes. Your request was cancelled. Please retry.')
           return
         }
         if (response.status === 409) {
           // The server may have assigned or manually cancelled the order first.
           currentOrderRef.current = order
           setCurrentOrderState(order)
-          if (!isWaitingForTasker(order)) return
+          if (order.source === 'telegram_staff' || !isWaitingForTasker(order)) return
         }
       } catch {
         // Retry while the real order remains in the waiting state.
@@ -772,7 +773,7 @@ export default function OrdersPage({ trackingOrderId }: OrdersPageProps = {}) {
   const currentStage = currentOrder ? getTrackingStage(currentOrder) : null
   const isSearchingForTasker = isWaitingForTasker(currentOrder)
   const canCancelCurrentOrder = currentOrder ? canCustomerCancelOrder(currentOrder) : false
-  const searchStartedAt = currentOrder ? new Date(currentOrder.createdAt).getTime() : NaN
+  const searchStartedAt = currentOrder ? new Date(currentOrder.taskerSearchStartedAt || currentOrder.createdAt).getTime() : NaN
   const searchElapsedMs = Number.isFinite(searchStartedAt) ? Math.max(nowMs - searchStartedAt, 0) : 0
   const shouldAskReceiptQuestion = Boolean(currentOrder?.status === 'completed' && !currentOrder.cafeInquiry && currentOrder.hasPaid && currentOrder.customerReceiptConfirmed === undefined && !currentOrder.customerReceiptRespondedAt)
 
@@ -793,7 +794,7 @@ export default function OrdersPage({ trackingOrderId }: OrdersPageProps = {}) {
         ) : null}
         {isTrackingPage && currentOrder && currentStage ? (
           <>
-            <TrackingHero order={currentOrder} stage={currentStage} nowMs={nowMs} searchMessage={isSearchingForTasker ? getTaskerSearchMessage(searchElapsedMs) : undefined} />
+            <TrackingHero order={currentOrder} stage={currentStage} nowMs={nowMs} searchMessage={isSearchingForTasker ? getTaskerSearchMessage(searchElapsedMs, currentOrder.source === 'telegram_staff') : undefined} />
             <TrackingTimeline stage={currentStage} />
             <TrackingTasker order={currentOrder} tasker={taskerDetails} loading={loadingTasker} whatsappHref={whatsappHref} />
             {currentOrder.cafeInquiryStatus && needsPayment ? (

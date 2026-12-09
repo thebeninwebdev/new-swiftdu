@@ -46,15 +46,24 @@ test('Swifty search phases change only at the existing elapsed-time boundaries',
     [180000, 2], [299999, 2], [300000, 3], [419999, 3],
   ] as const) assert.equal(getTaskerSearchMessage(elapsed).phase, phase)
   assert.doesNotMatch(getTaskerSearchMessage(300000).detail, /almost there/i)
+  assert.doesNotMatch(getTaskerSearchMessage(7 * 60 * 1000).heading, /closing/i)
+  assert.match(getTaskerSearchMessage(15 * 60 * 1000).heading, /closing/i)
+  assert.doesNotMatch(getTaskerSearchMessage(24 * 60 * 60 * 1000, true).heading, /closing/i)
 })
-test('waiting requests expire at seven minutes, including cafe and test requests', () => {
+test('customer requests expire at fifteen minutes, including cafe and test requests', () => {
   const pending = { ...assigned, status: 'pending', taskerId: undefined }
+  assert.equal(TASKER_SEARCH_TIMEOUT_MS, 15 * 60 * 1000)
   const deadline = Date.parse(pending.createdAt) + TASKER_SEARCH_TIMEOUT_MS
   for (const isTestOrder of [false, true]) {
     for (const cafeInquiryStatus of [undefined, 'waiting_for_tasker' as const]) {
       const order = { ...pending, isTestOrder, cafeInquiryStatus }
       assert.equal(isTaskerSearchExpired(order, deadline - 1), false)
       assert.equal(isTaskerSearchExpired(order, deadline), true)
+      for (const source of ['website', 'whatsapp'] as const) {
+        assert.equal(isTaskerSearchExpired({ ...order, source }, deadline - 1), false)
+        assert.equal(isTaskerSearchExpired({ ...order, source }, deadline), true)
+      }
+      assert.equal(isTaskerSearchExpired({ ...order, source: 'telegram_staff' }, deadline + 24 * 60 * 60 * 1000), false)
       assert.equal(isTaskerSearchExpired({ ...order, taskerId: 'tasker-1' }, deadline), false)
       assert.equal(isTaskerSearchExpired({ ...order, status: 'cancelled' }, deadline), false)
     }
@@ -211,7 +220,7 @@ test('timed out searches retain the retry explanation through realtime updates',
   const payload = toOrderSocketPayload(order)
   assert.equal(payload.cancellationReason, 'tasker_search_timeout')
   const stage = getTrackingStage({ ...order, ...payload })
-  assert.match(stage.detail, /7 minutes/)
+  assert.match(stage.detail, /search timed out/)
   assert.match(stage.detail, /Please retry/)
   assert.equal(isWaitingForTasker(order), false)
 })
